@@ -20,40 +20,35 @@ export default function ThemeContextProvider({
   const [theme, setTheme] = useState<Theme>("dark");
   const [isTransitioning, setIsTransitioning] = useState(false);
 
+  // Always initialize the website in dark mode
+  useEffect(() => {
+    document.documentElement.classList.add("dark");
+  }, []);
+
   const toggleTheme = () => {
+    if (isTransitioning) return;
+
     setIsTransitioning(true);
 
     setTimeout(() => {
-      setTheme((prev) => {
-        const next = prev === "light" ? "dark" : "light";
-        document.documentElement.classList.toggle("dark", next === "dark");
-        localStorage.setItem("theme", next);
-        return next;
-      });
-    }, 180); // 👈 sync with overlay mid-animation
+      const next = theme === "dark" ? "light" : "dark";
+
+      setTheme(next);
+
+      document.documentElement.classList.toggle("dark", next === "dark");
+    }, 180);
   };
 
-  // 🔑 stop transition after animation duration
+  // Reset transition state after animation
   useEffect(() => {
     if (isTransitioning) {
       const timeout = setTimeout(() => {
         setIsTransitioning(false);
-      }, 700); // must match overlay animation
+      }, 700);
 
       return () => clearTimeout(timeout);
     }
   }, [isTransitioning]);
-
-  useEffect(() => {
-    const stored = localStorage.getItem("theme") as Theme | null;
-
-    if (stored) {
-      setTheme(stored);
-      if (stored === "dark") {
-        document.documentElement.classList.add("dark");
-      }
-    }
-  }, []);
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme, isTransitioning }}>
@@ -64,7 +59,9 @@ export default function ThemeContextProvider({
 
 export function useTheme() {
   const ctx = useContext(ThemeContext);
+
   if (!ctx)
     throw new Error("useTheme must be used inside ThemeContextProvider");
+
   return ctx;
 }

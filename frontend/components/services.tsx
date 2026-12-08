@@ -28,6 +28,7 @@ import {
   CheckCircle2,
   type LucideIcon,
 } from "lucide-react";
+import AIAutomation from "@/components/ai-automation";
 
 /* =========================================================
    EXISTING SERVICES
@@ -274,6 +275,8 @@ export default function Services() {
           </div>
         </div>
       </motion.div>
+
+      <AIAutomation />
 
       {/* =====================================================
       NEW FEATURED IOT / AI SERVICE
