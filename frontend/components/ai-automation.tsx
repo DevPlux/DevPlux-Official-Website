@@ -70,12 +70,16 @@ export default function AIAutomation() {
   const [focused, setFocused] = useState(false);
 
   useEffect(() => {
-    if (reduced || paused || hovered || focused || !inView) return;
-    const timer = window.setInterval(() => {
-      if (!document.hidden) setActive((i) => (i + 1) % services.length);
+    if (reduced || paused || hovered || focused) return;
+
+    const timer = window.setTimeout(() => {
+      if (!document.hidden) {
+        setActive((prev) => (prev + 1) % services.length);
+      }
     }, 4000);
-    return () => window.clearInterval(timer);
-  }, [reduced, paused, hovered, focused, inView, active]);
+
+    return () => window.clearTimeout(timer);
+  }, [active, reduced, paused, hovered, focused]);
 
   const move = (direction: number) => {
     setActive((i) => (i + direction + services.length) % services.length);
