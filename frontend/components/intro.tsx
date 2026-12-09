@@ -279,7 +279,7 @@ export default function Intro() {
             <h1
               aria-label="DEVPLUX"
               onPointerLeave={() => setHoveredLetter(null)}
-              className="relative text-7xl sm:text-8xl font-black mb-4 tracking-[0em] sm:tracking-[0.08em] text-gray-900 dark:text-white"
+              className="relative text-7xl sm:text-8xl font-black mb-4 tracking-tighter lg:tracking-[0.08em] text-gray-900 dark:text-white"
             >
               {"DEVPLUX".split("").map((letter, index) => (
                 <span
