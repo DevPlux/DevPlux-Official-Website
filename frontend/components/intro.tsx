@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import Avatar from "../app/images/Logo.png";
 import { motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
@@ -45,7 +45,7 @@ const socials = [
     Icon: BsInstagram,
     href: "https://www.instagram.com/devplux.info/",
     color: "hover:text-pink-600",
-    disabled: true,
+    disabled: false,
   },
   {
     name: "LinkedIn",
@@ -61,6 +61,7 @@ export default function Intro() {
   const scope = useRef<HTMLDivElement>(null);
   const headline = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
+  const [hoveredLetter, setHoveredLetter] = useState<number | null>(null);
 
   useGSAP(
     () => {
@@ -192,7 +193,7 @@ export default function Intro() {
         }
 
         /* Slow, intermittent electrical sign dimming.
-             Independent of the original Framer Motion entrance. */
+               Independent of the original Framer Motion entrance. */
         #home .devplux-electrical-letter {
           animation-name: devplux-electrical-flicker;
           animation-timing-function: ease-in-out;
@@ -277,6 +278,7 @@ export default function Intro() {
           <div className="relative">
             <h1
               aria-label="DEVPLUX"
+              onPointerLeave={() => setHoveredLetter(null)}
               className="relative text-7xl sm:text-8xl font-black mb-4 tracking-[0.03em] sm:tracking-[0.08em] text-gray-900 dark:text-white"
             >
               {"DEVPLUX".split("").map((letter, index) => (
@@ -285,30 +287,56 @@ export default function Intro() {
                   aria-hidden="true"
                   className="inline-block overflow-hidden align-bottom devplux-letter-window"
                   style={{ animationDelay: `${1.1 + index * 0.085}s` }}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType === "mouse") setHoveredLetter(index);
+                  }}
                 >
                   <motion.span
-                    className="inline-block"
-                    initial={
-                      reducedMotion
-                        ? false
-                        : { y: "110%", opacity: 0, filter: "blur(8px)" }
-                    }
-                    animate={{ y: "0%", opacity: 1, filter: "blur(0px)" }}
-                    transition={{
-                      duration: 0.85,
-                      delay: 0.2 + index * 0.085,
-                      ease: [0.22, 1, 0.36, 1],
+                    className="pointer-events-none relative inline-block"
+                    initial={false}
+                    animate={{
+                      scale:
+                        !reducedMotion && hoveredLetter === index ? 1.25 : 1,
+                      y: !reducedMotion && hoveredLetter === index ? -9 : 0,
+                      x:
+                        !reducedMotion &&
+                        hoveredLetter !== null &&
+                        hoveredLetter !== index
+                          ? Math.sign(index - hoveredLetter) *
+                            (Math.abs(index - hoveredLetter) === 1 ? 10 : 5)
+                          : 0,
+                      zIndex: hoveredLetter === index ? 2 : 0,
+                      filter:
+                        hoveredLetter === index && !reducedMotion
+                          ? "drop-shadow(0 0 9px rgba(96,165,250,0.55))"
+                          : "drop-shadow(0 0 0px rgba(96,165,250,0))",
                     }}
+                    transition={{ type: "spring", stiffness: 260, damping: 22 }}
                   >
-                    <span
-                      className="devplux-electrical-letter inline-block"
-                      style={{
-                        animationDelay: `${2.5 + [0, 0.15, 2.1, 0.3, 3.2, 1.7, 0.5][index]}s`,
-                        animationDuration: `${[9, 9.4, 12, 9.8, 13, 11, 10.2][index]}s`,
+                    <motion.span
+                      className="inline-block"
+                      initial={
+                        reducedMotion
+                          ? false
+                          : { y: "110%", opacity: 0, filter: "blur(8px)" }
+                      }
+                      animate={{ y: "0%", opacity: 1, filter: "blur(0px)" }}
+                      transition={{
+                        duration: 0.85,
+                        delay: 0.2 + index * 0.085,
+                        ease: [0.22, 1, 0.36, 1],
                       }}
                     >
-                      {letter}
-                    </span>
+                      <span
+                        className="devplux-electrical-letter inline-block"
+                        style={{
+                          animationDelay: `${2.5 + [0, 0.15, 2.1, 0.3, 3.2, 1.7, 0.5][index]}s`,
+                          animationDuration: `${[9, 9.4, 12, 9.8, 13, 11, 10.2][index]}s`,
+                        }}
+                      >
+                        {letter}
+                      </span>
+                    </motion.span>
                   </motion.span>
                 </span>
               ))}
