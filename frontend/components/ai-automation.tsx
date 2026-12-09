@@ -2,9 +2,6 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
 import {
   ArrowUpRight,
   BrainCircuit,
@@ -13,8 +10,6 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-
-gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const services = [
   {
@@ -60,7 +55,6 @@ const nodes = [
 
 export default function AIAutomation() {
   const coreMaskId = useId();
-  const root = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
   const [active, setActive] = useState(0);
   const showcase = useRef<HTMLDivElement>(null);
@@ -70,7 +64,7 @@ export default function AIAutomation() {
   const [focused, setFocused] = useState(false);
 
   useEffect(() => {
-    if (reduced || paused || hovered || focused) return;
+    if (!inView || reduced || paused || hovered || focused) return;
 
     const timer = window.setTimeout(() => {
       if (!document.hidden) {
@@ -79,46 +73,27 @@ export default function AIAutomation() {
     }, 4000);
 
     return () => window.clearTimeout(timer);
-  }, [active, reduced, paused, hovered, focused]);
+  }, [active, reduced, paused, hovered, focused, inView]);
 
   const move = (direction: number) => {
     setActive((i) => (i + direction + services.length) % services.length);
   };
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from(".ai-reveal", {
-          y: 55,
-          opacity: 0,
-          duration: 1.1,
-          stagger: 0.14,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: ".ai-heading",
-            start: "top 85%",
-            once: true,
-          },
-        });
-        gsap.utils.toArray<HTMLElement>(".ai-service").forEach((row) => {
-          gsap.from(row, {
-            y: 24,
-            opacity: 0,
-            duration: 0.7,
-            ease: "power2.out",
-            scrollTrigger: { trigger: row, start: "top 92%", once: true },
-          });
-        });
-      });
-      return () => mm.revert();
+  const reveal = (delay = 0, y = 32, scale = 1) => ({
+    initial: reduced
+      ? (false as const)
+      : { opacity: 0, y, scale, filter: "blur(6px)" },
+    whileInView: { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" },
+    viewport: { once: true, amount: 0.2 },
+    transition: {
+      duration: reduced ? 0 : 0.9,
+      delay: reduced ? 0 : delay,
+      ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
     },
-    { scope: root },
-  );
+  });
 
   return (
     <section
-      ref={root}
       aria-labelledby="ai-automation-heading"
       className="relative isolate my-24 sm:my-28 text-left"
     >
@@ -130,26 +105,38 @@ export default function AIAutomation() {
       </div>
       <div className="ai-heading grid items-center gap-8 lg:grid-cols-[1.2fr_1fr]">
         <div className="min-w-0">
-          <p className="ai-reveal mb-6 flex items-center gap-3 text-xs font-semibold tracking-[0.2em] text-indigo-600 dark:text-cyan-300">
+          <motion.p
+            {...reveal(0)}
+            className="ai-reveal mb-6 flex items-center gap-3 text-xs font-semibold tracking-[0.2em] text-indigo-600 dark:text-cyan-300"
+          >
             <BrainCircuit className="h-5 w-5 shrink-0" /> APPLIED INTELLIGENCE
-          </p>
+          </motion.p>
           <h3
             id="ai-automation-heading"
             className="font-bold tracking-[-0.055em] leading-[1.05] text-[clamp(2.5rem,6vw,5rem)]"
           >
-            <span className="ai-reveal block">Beyond automation.</span>
-            <span className="ai-reveal block bg-gradient-to-r from-indigo-600 via-blue-500 to-cyan-600 bg-clip-text text-transparent dark:from-indigo-400 dark:via-blue-300 dark:to-cyan-300">
+            <motion.span {...reveal(0.1)} className="ai-reveal block">
+              Beyond automation.
+            </motion.span>
+            <motion.span
+              {...reveal(0.22)}
+              className="ai-reveal block bg-gradient-to-r from-indigo-600 via-blue-500 to-cyan-600 bg-clip-text text-transparent dark:from-indigo-400 dark:via-blue-300 dark:to-cyan-300"
+            >
               Built with intelligence.
-            </span>
+            </motion.span>
           </h3>
-          <p className="ai-reveal mt-7 max-w-xl text-base leading-relaxed text-gray-600 dark:text-gray-300 sm:text-lg">
+          <motion.p
+            {...reveal(0.34)}
+            className="ai-reveal mt-7 max-w-xl text-base leading-relaxed text-gray-600 dark:text-gray-300 sm:text-lg"
+          >
             We design AI-powered systems that transform manual business
             processes into intelligent, adaptive workflows — combining
             autonomous agents, machine learning and data science to solve
             real-world challenges.
-          </p>
+          </motion.p>
         </div>
-        <svg
+        <motion.svg
+          {...reveal(0.12, 24, 0.92)}
           viewBox="0 0 440 300"
           className="w-full text-indigo-600 dark:text-indigo-400"
           role="img"
@@ -253,7 +240,7 @@ export default function AIAutomation() {
           >
             AGENT CORE
           </text>
-        </svg>
+        </motion.svg>
       </div>
       <div
         ref={showcase}
@@ -265,9 +252,12 @@ export default function AIAutomation() {
           if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
         }}
       >
-        <p className="mb-5 font-mono text-xs font-medium tracking-[0.2em] text-indigo-600 dark:text-cyan-300">
+        <motion.p
+          {...reveal(0)}
+          className="mb-5 font-mono text-xs font-medium tracking-[0.2em] text-indigo-600 dark:text-cyan-300"
+        >
           OUR AI CAPABILITIES
-        </p>
+        </motion.p>
         {/* All slides share one grid cell; the longest reserves the height. */}
         <div
           className="grid min-w-0"
@@ -281,9 +271,9 @@ export default function AIAutomation() {
             >
               <div className="overflow-hidden pb-2">
                 <motion.h4
-                  key={`${i}-${active === i}`}
+                  key={`${i}-${active === i}-${inView}`}
                   initial={
-                    active === i && !reduced
+                    active === i && inView && !reduced
                       ? { y: "105%", opacity: 0, filter: "blur(10px)" }
                       : false
                   }
@@ -298,9 +288,11 @@ export default function AIAutomation() {
                 </motion.h4>
               </div>
               <motion.p
-                key={`description-${i}-${active === i}`}
+                key={`description-${i}-${active === i}-${inView}`}
                 initial={
-                  active === i && !reduced ? { opacity: 0, y: 12 } : false
+                  active === i && inView && !reduced
+                    ? { opacity: 0, y: 12 }
+                    : false
                 }
                 animate={{ opacity: 1, y: 0 }}
                 transition={{
@@ -314,7 +306,10 @@ export default function AIAutomation() {
             </div>
           ))}
         </div>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
+        <motion.div
+          {...reveal(0.18)}
+          className="mt-6 flex flex-wrap items-center justify-center gap-4"
+        >
           <span className="font-mono text-xs tabular-nums text-indigo-600 dark:text-cyan-300">
             0{active + 1} / 0{services.length}
           </span>
@@ -370,13 +365,17 @@ export default function AIAutomation() {
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
-        </div>
+        </motion.div>
       </div>
       <div className="mt-8 flex flex-wrap items-center justify-between gap-6 pt-4">
-        <p className="text-xs font-medium tracking-[0.18em] text-gray-500 dark:text-gray-400">
+        <motion.p
+          {...reveal(0)}
+          className="text-xs font-medium tracking-[0.18em] text-gray-500 dark:text-gray-400"
+        >
           REASON · LEARN · AUTOMATE · EVOLVE
-        </p>
+        </motion.p>
         <motion.a
+          {...reveal(0.12)}
           whileHover={reduced ? undefined : { x: 4 }}
           href="#contact"
           className="inline-flex items-center gap-2 font-semibold text-indigo-600 dark:text-cyan-300"
