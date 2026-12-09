@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { motion, Variants, useInView } from "framer-motion";
+import { motion, Variants, useInView, useReducedMotion } from "framer-motion";
 import { useRef } from "react";
 import Image, { StaticImageData } from "next/image";
 import { useSectionInView } from "@/lib/hook";
@@ -269,6 +269,213 @@ const useIsMobile = () => {
 
 /* -------------------------- COMPONENT -------------------------- */
 
+function IndustrialVisit() {
+  const photos = [
+    { src: "/pic1.jpeg", alt: "DevPlux team during the ELSTEEL site visit" },
+    { src: "/pic2.jpeg", alt: "Industrial facility and team discussion" },
+    { src: "/pic3.jpeg", alt: "Manufacturing equipment at ELSTEEL" },
+    { src: "/pic4.jpeg", alt: "Factory floor observations" },
+    { src: "/pic5.jpeg", alt: "DevPlux industrial feasibility study" },
+  ];
+  const [active, setActive] = useState<number | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const reduced = useReducedMotion();
+  const positions = [
+    "col-span-2 row-span-2 sm:col-span-2 sm:row-span-2",
+    "col-span-1 row-span-1",
+    "col-span-1 row-span-1",
+    "col-span-1 row-span-1",
+    "col-span-1 row-span-1",
+  ];
+  const move = (direction: number) =>
+    setActive((i) =>
+      i === null ? null : (i + direction + photos.length) % photos.length,
+    );
+  return (
+    <article className="mb-16 sm:mb-24">
+      <motion.div
+        initial={reduced ? false : { opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: reduced ? 0 : 0.7 }}
+        className="mb-8"
+      >
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold uppercase tracking-widest text-blue-600 dark:text-blue-400">
+          <span className="flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-blue-500" /> Field Notes /
+            01
+          </span>
+          <span className="text-gray-500 dark:text-gray-400">
+            October 8 · Pallekele, Kandy
+          </span>
+        </div>
+        <h3 className="mt-5 text-4xl sm:text-6xl font-semibold tracking-tight text-gray-900 dark:text-white">
+          Intelligence meets
+          <br className="hidden sm:block" />{" "}
+          <span className="bg-gradient-to-r from-blue-600 to-indigo-500 dark:from-blue-300 dark:to-indigo-400 bg-clip-text text-transparent">
+            the factory floor.
+          </span>
+        </h3>
+        <p className="mt-4 text-lg font-medium text-gray-700 dark:text-gray-300">
+          Official industrial site visit — ELSTEEL (Pvt) Ltd.
+        </p>
+      </motion.div>
+      <div className="grid grid-cols-2 sm:grid-cols-4 auto-rows-[110px] sm:auto-rows-[220px] gap-2 sm:gap-3">
+        {photos.map((photo, i) => (
+          <motion.button
+            type="button"
+            key={photo.src}
+            initial={reduced ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{
+              duration: reduced ? 0 : 0.6,
+              delay: reduced ? 0 : i * 0.08,
+            }}
+            onClick={() => {
+              setActive(i);
+              dialog.current?.showModal();
+            }}
+            aria-label={`View photo ${i + 1}: ${photo.alt}`}
+            className={`group relative overflow-hidden rounded-xl sm:rounded-2xl bg-gray-200 dark:bg-gray-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 ${positions[i]}`}
+          >
+            <Image
+              src={photo.src}
+              alt={photo.alt}
+              fill
+              sizes={
+                i === 0
+                  ? "(max-width: 640px) 100vw, 50vw"
+                  : "(max-width: 640px) 50vw, 25vw"
+              }
+              className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105"
+            />
+            <span className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+            <span className="absolute bottom-3 left-3 text-xs font-medium text-white">
+              0{i + 1}
+            </span>
+            <span className="absolute top-3 right-3 rounded-full bg-black/40 p-2 text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity">
+              <ArrowRight className="h-4 w-4 -rotate-45" />
+            </span>
+          </motion.button>
+        ))}
+      </div>
+      <div className="mt-3 flex justify-between text-xs text-gray-500 dark:text-gray-400">
+        <span>DevPlux / Industrial field study</span>
+        <span>05 photographs · Click to explore</span>
+      </div>
+      <motion.div
+        initial={reduced ? false : { opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: reduced ? 0 : 0.65 }}
+        className="mt-9 grid gap-8 lg:grid-cols-[1.5fr_1fr]"
+      >
+        <div>
+          <h4 className="text-2xl font-semibold text-gray-900 dark:text-white">
+            From manual operations to intelligent automation.
+          </h4>
+          <p className="mt-4 leading-relaxed text-gray-600 dark:text-gray-400">
+            On October 8, our team visited ELSTEEL’s manufacturing facility in
+            Pallekele, Kandy, to conduct a preliminary feasibility study for AI
+            and machine learning-based industrial automation. We explored
+            existing machinery, manual processes and operational workflows to
+            understand technical requirements and potential opportunities for
+            intelligent transformation.
+          </p>
+          <p className="mt-4 leading-relaxed text-gray-600 dark:text-gray-400">
+            The visit represents an important discovery stage before designing
+            or implementing automation solutions. We appreciate the ELSTEEL team
+            for sharing their time and valuable insights.
+          </p>
+        </div>
+        <div className="border-l-2 border-blue-500/40 pl-6 self-start">
+          <p className="text-xs uppercase tracking-widest font-semibold text-blue-600 dark:text-blue-400">
+            Study focus
+          </p>
+          {[
+            "Existing machinery & manual workflows",
+            "AI / ML integration opportunities",
+            "Automation feasibility & requirements",
+          ].map((text) => (
+            <div
+              key={text}
+              className="mt-4 flex gap-3 text-sm text-gray-700 dark:text-gray-300"
+            >
+              <CheckCircle2 className="h-5 w-5 shrink-0 text-blue-500" />
+              {text}
+            </div>
+          ))}
+          <div className="mt-6 flex flex-wrap gap-2">
+            <Tag>Industrial AI</Tag>
+            <Tag>Machine Learning</Tag>
+            <Tag>Industry 4.0</Tag>
+          </div>
+        </div>
+      </motion.div>
+      <dialog
+        ref={dialog}
+        onClose={() => setActive(null)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowLeft") move(-1);
+          if (e.key === "ArrowRight") move(1);
+        }}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) dialog.current?.close();
+        }}
+        className="m-auto w-[94vw] max-w-5xl rounded-2xl bg-gray-950 p-4 text-white backdrop:bg-black/85"
+      >
+        {active !== null && (
+          <div>
+            <div className="mb-3 flex items-center justify-between">
+              <span className="text-sm">
+                {active + 1} / {photos.length}
+              </span>
+              <button
+                type="button"
+                autoFocus
+                onClick={() => dialog.current?.close()}
+                className="rounded-lg px-4 py-2 hover:bg-white/10"
+                aria-label="Close gallery"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="relative h-[65vh] w-full">
+              <Image
+                src={photos[active].src}
+                alt={photos[active].alt}
+                fill
+                sizes="94vw"
+                className="object-contain"
+              />
+            </div>
+            <div className="mt-4 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => move(-1)}
+                className="rounded-lg bg-white/10 px-4 py-2"
+              >
+                Previous
+              </button>
+              <span className="text-center text-xs text-gray-300">
+                {photos[active].alt}
+              </span>
+              <button
+                type="button"
+                onClick={() => move(1)}
+                className="rounded-lg bg-white/10 px-4 py-2"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
+      </dialog>
+    </article>
+  );
+}
+
 export default function Experience() {
   const { ref } = useSectionInView("Experience", 0.5);
 
@@ -521,6 +728,8 @@ export default function Experience() {
       <div className="my-16 flex items-center justify-center">
         <div className="h-px w-full max-w-2xl bg-gradient-to-r from-transparent via-gray-300 to-transparent dark:via-gray-700" />
       </div>
+
+      <IndustrialVisit />
 
       {/* ACADEMIC SECTION */}
       <motion.div
